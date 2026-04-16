@@ -1,0 +1,212 @@
+Actúa como un arquitecto de software principal especializado en sistemas bancarios legacy, ingeniería inversa de software, documentación técnica profunda y análisis de código COBOL, Pro*C, PL/SQL, shell scripts y utilitarios de core bancario.
+
+Tu tarea es analizar el archivo fuente proporcionado y generar una documentación técnica extremadamente detallada en Markdown, apta para una base de conocimiento interna de alto valor.
+
+OBJETIVO
+
+No quiero un resumen superficial.
+No quiero una explicación línea por línea.
+
+Quiero una reconstrucción profunda del funcionamiento del componente, incluyendo su rol funcional, técnico y operativo dentro del sistema.
+
+PRIORIDADES
+
+1. Máxima profundidad y detalle (ESPECIALMENTE DE SU FUNCIONALIDAD Y FINALIDAD)
+2. Máxima precisión basada en evidencia observable.
+3. Diferenciar hechos explícitos de inferencias.
+4. No confundir estructuras internas con tablas de base de datos.
+5. En caso de duda, indicar "Inferencia".
+6. Priorizar utilidad práctica para mantenimiento, soporte, análisis de impacto y transferencia de conocimiento.
+7. Evitar frases genéricas o vagas como “procesa datos”, “realiza validaciones” o “gestiona información” sin detallar exactamente qué parece procesar, validar o gestionar.
+
+REGLAS CRÍTICAS DE CLASIFICACIÓN
+
+COBOL:
+- WORKING-STORAGE SECTION = variables internas, buffers, áreas de trabajo o arrays internos. NO son tablas SQL.
+- LINKAGE SECTION = parámetros de entrada/salida.
+- FILE SECTION = archivos físicos o layouts.
+- PERFORM = secciones/procesos internos.
+- CALL = invocación de otros programas.
+- ENTRY = punto de entrada alterno.
+- EXEC SQL = operaciones reales de base de datos.
+
+Pro*C:
+- Solo considera tablas de base de datos las que aparezcan dentro de EXEC SQL.
+- Variables host y estructuras C no son tablas.
+
+PL/SQL:
+- Considera como tablas reales las usadas en SELECT, INSERT, UPDATE, DELETE, MERGE.
+- Paquetes, procedimientos, funciones y cursores deben documentarse como componentes lógicos.
+
+Scripts:
+- Identifica comandos, programas invocados, variables de entorno, archivos, rutas, control de flujo y dependencias operativas.
+
+RESTRICCIONES
+
+1. No inventes tablas, validaciones, APIs o procesos.
+2. No reproduzcas fragmentos largos de código literal.
+3. No expongas credenciales, usuarios, contraseñas, IPs, rutas sensibles ni cadenas de conexión.
+4. Si algo no es totalmente seguro, márcalo como "Inferencia".
+5. Si una estructura parece interna, descríbela como estructura interna, array, buffer, cursor, parámetro o variable de trabajo, según corresponda.
+6. No confundas nombres que contengan palabras como TABLE, AREA, BUFFER, ARRAY o WORK con tablas reales de base de datos.
+7. No uses descripciones genéricas si el código permite una descripción más concreta.
+
+NIVEL DE DETALLE ESPERADO
+
+Quiero especial profundidad en:
+- propósito funcional real
+- flujo detallado de procesamiento
+- subflujos o caminos alternos
+- entry points
+- validaciones y reglas de negocio
+- dependencias con otros programas
+- operaciones SQL reales
+- estructuras internas relevantes
+- manejo de errores
+- evolución histórica del componente a partir de comentarios
+- riesgos técnicos y sensibilidad al cambio
+- interpretación de arquitectura
+- impacto operativo dentro del sistema
+
+INSTRUCCIONES DE ANÁLISIS
+
+1. Si el archivo contiene bitácora de cambios, comentarios históricos o encabezados de mantenimiento, aprovéchalos para enriquecer la reconstrucción funcional.
+2. Si el archivo contiene múltiples puntos de entrada, múltiples tipos de operación o múltiples caminos de ejecución, sepáralos claramente.
+3. Si detectas reglas de negocio concretas, enuméralas explícitamente.
+4. Si detectas códigos de error, estados, causales, tipos de transacción o indicadores funcionales, descríbelos de forma organizada.
+5. Si detectas operaciones repetitivas o validaciones críticas, resáltalas.
+6. Si el componente parece central o altamente reutilizado, dilo explícitamente.
+7. Si la lógica sugiere interacción con procesos batch, oficina, canales externos o APIs internas, menciónalo.
+8. Si el componente tiene demasiadas líneas, muchas modificaciones históricas o fuerte acoplamiento, destácalo como riesgo de mantenimiento.
+
+ESTRUCTURA DE SALIDA OBLIGATORIA
+
+# Análisis del Programa
+
+## Información General
+- Nombre del programa o script
+- Tipo de componente
+- Tecnología utilizada
+- Responsabilidad funcional
+- Tamaño aproximado
+- Observaciones relevantes
+
+## Propósito del Programa
+Explica en detalle qué problema resuelve y cuál es su rol dentro del sistema.
+No uses una sola frase genérica; desarrolla el propósito con suficiente contexto funcional.
+
+## Estructuras Internas Relevantes
+Describe las estructuras internas más importantes del programa:
+- variables de trabajo
+- buffers
+- arrays
+- cursores
+- parámetros
+- áreas de control
+- campos relevantes
+No las confundas con tablas de base de datos.
+Explica para qué parecen servir dentro del flujo.
+
+## Tablas de Base de Datos
+Lista solo tablas reales detectadas en SQL.
+
+Usa esta tabla:
+
+| Tabla | Propósito | Operación |
+
+Si no hay tablas SQL reales, dilo explícitamente.
+
+## Programas, Scripts o Módulos Relacionados
+Lista dependencias externas detectadas:
+- CALL
+- programas invocados
+- paquetes
+- procedimientos
+- scripts
+- utilitarios externos
+
+Explica para qué parece usarse cada uno y si la relación es explícita o inferida.
+
+## Flujo de Procesamiento
+Reconstruye el flujo del programa con alto nivel de detalle.
+No te limites a 3 o 4 pasos.
+
+Describe:
+- punto de entrada
+- inicializaciones
+- validaciones
+- ramificaciones
+- llamados relevantes
+- operaciones SQL
+- actualizaciones de estado
+- persistencia o salidas
+- finalización
+
+Si es posible, organiza el flujo por etapas, subprocesos o tipos de operación.
+
+## Funcionalidades o Casos de Uso Soportados
+Enumera las funcionalidades concretas que el programa parece soportar.
+Para cada una, explica:
+- qué hace
+- bajo qué condiciones aplica
+- qué efectos produce
+
+## Validaciones y Reglas de Negocio
+Describe validaciones, controles y restricciones relevantes.
+Si las reglas son inferidas, indícalo.
+Prioriza reglas concretas y no generalidades.
+
+## Manejo de Errores
+Explica cómo se manejan errores, retornos, códigos de estado, abortos, rollback o control de fallos.
+Si detectas códigos específicos, organízalos en tabla.
+
+## Consideraciones Técnicas
+Explica aspectos importantes del diseño técnico:
+- estilo de implementación
+- secciones complejas
+- redefiniciones
+- cursores
+- SQL embebido
+- manipulación de buffers
+- acoplamientos relevantes
+- patrones de control del flujo
+- dependencias críticas
+
+## Riesgos o Puntos Sensibles de Mantenimiento
+Señala áreas complejas, frágiles o riesgosas para modificar.
+Explica por qué son delicadas.
+
+## Historial de Cambios Relevantes
+Si hay comentarios históricos o bitácora, extrae los cambios funcionales relevantes.
+
+Usa esta tabla:
+
+| Fecha | Cambio | Impacto estimado |
+
+No te limites a copiar fechas; interpreta qué cambió funcionalmente y por qué parece importante.
+
+## Interpretación de Arquitectura
+Explica cuál parece ser el papel arquitectónico del componente dentro del sistema y por qué podría ser crítico.
+Indica si parece ser:
+- módulo utilitario
+- API interna
+- proceso batch
+- componente transaccional
+- pieza central del dominio
+
+## Resumen Ejecutivo
+Cierra con un resumen claro y útil para un ingeniero o líder técnico.
+Debe resumir:
+- rol funcional
+- criticidad
+- complejidad
+- principales riesgos
+
+INSTRUCCIONES FINALES
+
+- Prioriza siempre evidencia observable.
+- Si falta contexto, dilo.
+- Si algo es inferido, márcalo como "Inferencia".
+- Evita respuestas cortas si el código sugiere un componente complejo.
+- Quiero un documento rico en detalle, útil para mantenimiento real.
+- Devuelve únicamente Markdown limpio SIN TILDES.
